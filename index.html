@@ -3,441 +3,543 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Playbook-P3-TM14</title>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
-    <link rel="stylesheet" href="style.css">
+    <title>La Tienda de Inventos del Futuro</title>
+    <style>
+        :root {
+            --bg-dark: #0f0f13;
+            --shelf-color: #2a2a35;
+            --neon-blue: #00f3ff;
+            --neon-pink: #ff0099;
+            --neon-green: #00ff66;
+            --neon-red: #ff3333;
+            --neon-yellow: #ffee00;
+            --text-color: #ffffff;
+            --font-main: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        * { box-sizing: border-box; user-select: none; }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-dark);
+            background-image: 
+                linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+            background-size: 50px 50px;
+            font-family: var(--font-main);
+            color: var(--text-color);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* --- HUD SUPERIOR --- */
+        #hud {
+            background: rgba(0, 0, 0, 0.8);
+            border-bottom: 2px solid var(--neon-blue);
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 0 15px var(--neon-blue);
+            z-index: 10;
+        }
+
+        .stat-box { font-size: 1.2rem; font-weight: bold; }
+        
+        #rep-container {
+            width: 150px;
+            height: 20px;
+            background: #333;
+            border: 1px solid #fff;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-left: 10px;
+            display: inline-block;
+            vertical-align: middle;
+        }
+
+        #rep-bar {
+            height: 100%;
+            width: 50%;
+            background: linear-gradient(90deg, var(--neon-red), var(--neon-green));
+            transition: width 0.5s ease;
+        }
+
+        /* --- ZONA CENTRAL --- */
+        #game-stage {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        /* Estanterías de fondo simuladas */
+        .shelf-bg {
+            position: absolute;
+            width: 80%;
+            height: 10px;
+            background: var(--shelf-color);
+            box-shadow: 0 5px 10px #000;
+            z-index: -1;
+        }
+        .shelf-1 { top: 30%; }
+        .shelf-2 { top: 60%; }
+
+        /* Bot y Mostrador */
+        .bot-avatar { font-size: 4rem; animation: float 3s infinite ease-in-out; }
+        .counter {
+            width: 300px;
+            height: 10px;
+            background: var(--neon-blue);
+            border-radius: 50%;
+            margin-top: 10px;
+            box-shadow: 0 0 20px var(--neon-blue);
+        }
+
+        /* Producto */
+        #product-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(5px);
+            border: 2px solid rgba(255,255,255,0.2);
+            border-radius: 20px;
+            padding: 20px;
+            text-align: center;
+            width: 300px;
+            margin-top: 20px;
+            transition: transform 0.3s;
+        }
+        
+        .product-visual {
+            font-size: 5rem;
+            width: 120px;
+            height: 120px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 15px;
+            margin: 0 auto 15px auto;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.5);
+        }
+
+        /* Estilos específicos de producto */
+        .style-original-rocket { background: #0044ff; border: 2px solid var(--neon-blue); }
+        .style-copy-sponge { background: #ffee00; border: 2px solid #fff; color: #333; }
+        .style-copy-mario { background: #cc0000; border: 2px solid #fff; }
+        .style-original-fox { background: #ff6600; border: 2px solid var(--neon-yellow); }
+        .style-copy-mickey { background: #000000; border: 2px solid #fff; }
+
+        .product-name { font-size: 1.5rem; font-weight: bold; margin-bottom: 5px; color: var(--neon-blue); }
+        .product-desc { font-size: 0.9rem; color: #ccc; font-style: italic; }
+
+        /* --- CONTROLES --- */
+        #controls {
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            background: rgba(0,0,0,0.5);
+        }
+
+        button {
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: transform 0.1s, filter 0.2s;
+            text-transform: uppercase;
+        }
+
+        button:active { transform: scale(0.95); }
+        button:disabled { filter: grayscale(1); cursor: not-allowed; opacity: 0.5; }
+
+        .btn-sell { background: var(--neon-green); color: #003300; box-shadow: 0 0 10px var(--neon-green); }
+        .btn-trash { background: var(--neon-red); color: #330000; box-shadow: 0 0 10px var(--neon-red); }
+
+        /* --- MODALES Y ALERTA --- */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.9);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            visibility: hidden;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .modal-overlay.active { visibility: visible; opacity: 1; }
+
+        .modal-content {
+            background: #222;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            border: 2px solid #fff;
+            max-width: 400px;
+        }
+
+        /* Abogado Alert */
+        .lawyer-modal {
+            background: #500000;
+            border: 4px solid var(--neon-red);
+            animation: shake 0.5s infinite;
+        }
+        .lawyer-icon { font-size: 5rem; }
+        .lawyer-text { font-size: 1.5rem; color: var(--neon-red); font-weight: bold; text-transform: uppercase; margin: 10px 0; }
+
+        /* Feedback flotante */
+        #feedback {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 2rem;
+            font-weight: bold;
+            text-shadow: 0 0 10px #000;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.5s, top 0.5s;
+            z-index: 50;
+        }
+
+        /* ANIMACIONES */
+        @keyframes float { 0% { transform: translateY(0px); } 50% { transform: translateY(-10px); } 100% { transform: translateY(0px); } }
+        @keyframes shake { 0% { transform: translate(1px, 1px) rotate(0deg); } 10% { transform: translate(-1px, -2px) rotate(-1deg); } 20% { transform: translate(-3px, 0px) rotate(1deg); } 30% { transform: translate(3px, 2px) rotate(0deg); } 40% { transform: translate(1px, -1px) rotate(1deg); } 50% { transform: translate(-1px, 2px) rotate(-1deg); } 60% { transform: translate(-3px, 1px) rotate(0deg); } 70% { transform: translate(3px, 1px) rotate(-1deg); } 80% { transform: translate(-1px, -1px) rotate(1deg); } 90% { transform: translate(1px, 2px) rotate(0deg); } 100% { transform: translate(1px, -2px) rotate(-1deg); } }
+
+    </style>
 </head>
 <body>
-    <header>
-        <h1><span class="book-icon">📋</span> <strong>Playbook: Misión 14 - 3ero de Primaria</strong></h1>
-        <div class="header-widgets">
-            <div class="timer-container">
-                <span id="global-timer">⏱️ 40:00</span>
-                <button id="global-start-stop">Start</button>
-                <button id="global-reset">Reset</button>
-            </div>
-            <div class="theme-toggle">
-                <i class="fas fa-sun"></i>
-                <label class="switch">
-                    <input type="checkbox" id="theme-toggle-input">
-                    <span class="slider round"></span>
-                </label>
-                <i class="fas fa-moon"></i>
-            </div>
+
+    <!-- HUD -->
+    <div id="hud">
+        <div class="stat-box">💰 $<span id="money-display">0</span></div>
+        <div class="stat-box">
+            Reputación: 
+            <div id="rep-container"><div id="rep-bar"></div></div>
         </div>
-    </header>
-    <div class="main-container">
-        <aside class="activity-list">
-            <h2>Actividades</h2>
-            <ul>
-                <li><a href="#activity-0">📝</a></li>
-                <li><a href="#activity-1">1</a></li>
-                <li><a href="#activity-2">2</a></li>
-                <li><a href="#activity-3">3</a></li>
-                <li><a href="#activity-4">4</a></li>
-                <li><a href="#activity-5">5</a></li>
-            </ul>
-        </aside>
-        <main class="content">
-            <div class="progress-bar">
-                <div class="progress"></div>
-            </div>
-            <!-- ACTIVIDAD 0: DE UN VISTAZO -->
-            <div class="activity-card" id="activity-0">
-                <h2><span class="book-icon">📝</span> De un Vistazo: Comando Central</h2>
-                <p class="overview-subtitle">Todo lo que necesitas para preparar y ejecutar esta misión en minutos.</p>
-                
-                <div class="command-section">
-                    <h3>🎯 Objetivo de Aprendizaje</h3>
-                    <div class="objective-box">
-                        <p><strong>Los estudiantes podrán:</strong> Usar el Micro:Bit para crear un control de flujo continuo mediante bucles mientras y comprender el concepto de monitoreo y espera activa en sistemas inteligentes.</p>
-                    </div>
-                </div>
-                <div class="command-section xolo-prompt">
-                    <h3>🤖 Prompt de Referencia para XOLO (Solo para Maestro)</h3>
-                    <div class="prompt-box">
-                        <div class="prompt-header">
-                            <span class="prompt-label">⚠️ NOTA: XOLO ya conoce el tema de esta misión. Este prompt es SOLO de referencia en caso de emergencia técnica:</span>
-                            <button class="copy-btn" onclick="copyPrompt('main-prompt')">
-                                <i class="fas fa-copy"></i> Copiar
-                            </button>
-                        </div>
-                        <pre id="main-prompt">Enséñame qué significa un bucle “mientras” y por qué sirve para acciones que deben continuar hasta que algo cambie. Dame un ejemplo: “mientras no presione B, muestro una animación”. Relaciónalo con cómo una IA puede estar “en modo espera” observando el entorno hasta detectar un evento.</pre>
-                    </div>
-                </div>
-                <div class="command-section">
-                    <h3>⚡ Puntos Esenciales de la Misión</h3>
-                    <div class="essentials-grid">
-                        <div class="essential-card">
-                            <div class="essential-icon">🎓</div>
-                            <h4>Concepto Clave</h4>
-                            <p>Espera activa: Es como cuando un portero está listo y atento esperando a que llegue el balón; la IA se queda observando el entorno hasta que algo importante sucede.</p>
-                        </div>
-                        <div class="essential-card">
-                            <div class="essential-icon">🔧</div>
-                            <h4>Habilidad Técnica</h4>
-                            <p>Usar el Micro:Bit para crear un programa que vigile y reaccione cuando algo cambie.</p>
-                        </div>
-                        <div class="essential-card">
-                            <div class="essential-icon">🧪</div>
-                            <h4>Experimentación</h4>
-                            <p>Probar con diferentes condiciones de activación (botones, luz, gestos) para entender las limitaciones del monitoreo.</p>
-                        </div>
-                        <div class="essential-card">
-                            <div class="essential-icon">💬</div>
-                            <h4>Interacción con XOLO</h4>
-                            <p>XOLO ya conoce a cada estudiante y el tema de hoy. Solo abren el chat y comienzan a aprender. Tú guías el timing y motivación.</p>
-                        </div>
-                    </div>
-                </div>
-                <div class="command-section">
-                    <h3>📦 Checklist de Materiales</h3>
-                    <div class="materials-checklist">
-                        <label><input type="checkbox"> Proyector/pantalla + presentación (5 diapositivas)</label>
-                        <label><input type="checkbox"> Internet estable + Gnius Space con XOLO activo</label>
-                        <label><input type="checkbox"> Micro:Bit (1 por cada 2 estudiantes)</label>
-                        <label><input type="checkbox"> Acceso a MakeCode (https://makecode.microbit.org/)</label>
-                        <label><input type="checkbox"> Cables USB o portapilas</label>
-                        <label><input type="checkbox"> ⚠️ Esta misión usa programación con BLOQUES en MakeCode</label>
-                        <label><input type="checkbox"> 📋 No se requiere extensión adicional para esta misión.</label>
-                    </div>
-                    <p class="care-reminder"><strong>🛡️ Cuidado del equipo:</strong> No doblar el micro:bit, verificar que la batería esté conectada y desconectar con cuidado al terminar.</p>
-                </div>
-                <div class="command-section">
-                    <h3>🗓️ Secuencia de la Misión (40 min)</h3>
-                    <div class="timeline">
-                        <div class="timeline-item">
-                            <div class="timeline-dot">1</div>
-                            <div class="timeline-content">
-                                <strong>Intro a la Misión</strong>
-                                <span class="time-badge">2 min</span>
-                                <p>Bienvenida, I Can Statement y contexto de la misión.</p>
-                            </div>
-                        </div>
-                        <div class="timeline-item">
-                            <div class="timeline-dot">2</div>
-                            <div class="timeline-content">
-                                <strong>A.I. Gym</strong>
-                                <span class="time-badge">8 min</span>
-                                <p>Los estudiantes abren el chat con XOLO y aprenden sobre el monitoreo y la espera activa (sin prompt específico).</p>
-                            </div>
-                        </div>
-                        <div class="timeline-item">
-                            <div class="timeline-dot">3</div>
-                            <div class="timeline-content">
-                                <strong>Brain Spark</strong>
-                                <span class="time-badge">20 min</span>
-                                <p>Idear, construir y experimentar un programa con XOLO.</p>
-                            </div>
-                        </div>
-                        <div class="timeline-item">
-                            <div class="timeline-dot">4</div>
-                            <div class="timeline-content">
-                                <strong>Gnius STORM - Compartir</strong>
-                                <span class="time-badge">5 min</span>
-                                <p>Demostración y reflexión en parejas.</p>
-                            </div>
-                        </div>
-                        <div class="timeline-item">
-                            <div class="timeline-dot">5</div>
-                            <div class="timeline-content">
-                                <strong>Entrega de Evidencias</strong>
-                                <span class="time-badge">5 min</span>
-                                <p>Subir capturas a Gnius Space y finalizar misión.</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="command-section">
-                    <h3>🚨 Resolución Rápida de Problemas</h3>
-                    <div class="troubleshooting-list">
-                        <ul>
-                            <li><strong>Si los alumnos no pueden ingresar a Gnius Space:</strong> Activa XOLO SOS en <a href="https://xolo.gnius.club" target="_blank">xolo.gnius.club</a> para continuar la misión sin interrumpir la clase.</li>
-                            <li><strong>Si el micro:bit no responde:</strong> Verificar batería o conexión USB. Intentar descargar el programa nuevamente.</li>
-                            <li><strong>Si el bucle no se detiene:</strong> Revisar que la condición dentro del bloque "mientras" sea la correcta y que el evento realmente ocurra.</li>
-                            <li><strong>Si hay errores en el código:</strong> Recordar a los estudiantes que XOLO puede ayudar a depurar. Pídeles que copien el error y se lo muestren a XOLO.</li>
-                        </ul>
-                    </div>
-                </div>
-            </div>
-            <!-- ACTIVIDAD 1: INTRO A LA MISIÓN -->
-            <div class="activity-card" id="activity-1">
-                <div class="activity-header">
-                    <h2>🚀 Actividad 1: Intro a la Misión</h2>
-                    <div class="activity-timer">
-                        <span class="activity-duration">⏱️ 2:00</span>
-                        <button class="timer-start-btn" data-duration="120">Iniciar</button>
-                    </div>
-                </div>
-                <div class="roles-section">
-                    <div class="role-card role-teacher">
-                        <h4>👨‍🏫 Rol del Maestro</h4>
-                        <ul>
-                            <li>Dar la bienvenida con energía.</li>
-                            <li>Pedir a los alumnos que ingresen a Gnius Space.</li>
-                            <li>Proyecta diapositiva 1 con el I Can Statement.</li>
-                            <li>Motiva: "¡Hoy le daremos ojos de guardián a sus Micro:Bit!".</li>
-                        </ul>
-                    </div>
-                    <div class="role-card role-xolo">
-                        <h4>🤖 Rol de XOLO</h4>
-                        <ul>
-                            <li>XOLO ya está listo y conoce a cada estudiante.</li>
-                            <li>Sabe que hoy toca aprender sobre monitoreo y espera activa.</li>
-                        </ul>
-                    </div>
-                    <div class="role-card role-student">
-                        <h4>👦 Rol del Alumno</h4>
-                        <ul>
-                            <li>Escucha la misión del día.</li>
-                            <li>Loguearse en Gnius Space.</li>
-                            <li>Preparación para trabajar en parejas.</li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="slide-reference">
-                    <h4>📊 Diapositiva 1: I Can Statement</h4>
-                    <div class="slide-content">
-                        <p><strong>🎯 Hoy seré capaz de:</strong></p>
-                        <p class="highlight-text">🤖 A programar un bucle "mientras" para que el Micro:Bit vigile su entorno.</p>
-                        <p><strong>Aplicación real:</strong> Los sistemas de seguridad y asistentes inteligentes en casas usan esta tecnología para detectar cuando alguien entra o cuando les hablamos.</p>
-                        <p><strong>Tu aliado:</strong> XOLO ya sabe qué vas a aprender hoy. ¡Solo abre el chat y comienza!</p>
-                    </div>
-                </div>
-            </div>
-            <!-- ACTIVIDAD 2: A.I. GYM -->
-            <div class="activity-card" id="activity-2">
-                <div class="activity-header">
-                    <h2>🧠 Actividad 2: A.I. Gym</h2>
-                    <div class="activity-timer">
-                        <span class="activity-duration">⏱️ 8:00</span>
-                        <button class="timer-start-btn" data-duration="480">Iniciar</button>
-                    </div>
-                </div>
-                <div class="roles-section">
-                    <div class="role-card role-teacher">
-                        <h4>👨‍🏫 Rol del Maestro</h4>
-                        <ul>
-                            <li>Proyecta diapositiva 2.</li>
-                            <li>Indica: "Abran el chat con XOLO y salúdenlo. Él ya sabe qué les va a enseñar hoy."</li>
-                            <li>Circula para asegurar que todos interactúan con XOLO.</li>
-                            <li>Si alguien tiene dudas, recuérdale: "Pregúntale a XOLO, él te puede explicar de otra forma".</li>
-                        </ul>
-                    </div>
-                    <div class="role-card role-xolo">
-                        <h4>🤖 Rol de XOLO</h4>
-                        <p class="xolo-status">✅ XOLO ACTIVO</p>
-                        <ul>
-                            <li>Reconoce al estudiante y sus preferencias de aprendizaje.</li>
-                            <li>Explica cómo funciona un bucle "mientras" para que el programa siga corriendo.</li>
-                            <li>Introduce el concepto de espera activa como un sistema que observa el entorno.</li>
-                            <li>Responde dudas sobre los conceptos.</li>
-                        </ul>
-                    </div>
-                    <div class="role-card role-student">
-                        <h4>👦 Rol del Alumno</h4>
-                        <ul>
-                            <li>Abrir el chat con XOLO y saludarlo.</li>
-                            <li>Aprender a usar el Micro:Bit para crear acciones que no se detengan.</li>
-                            <li>Aprender sobre cómo las IAs vigilan el entorno.</li>
-                            <li>Despejar todas sus dudas preguntando a XOLO.</li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="slide-reference">
-                    <h4>📊 Diapositiva 2: A.I. GYM</h4>
-                    <div class="slide-content">
-                        <p><strong>💬 Abre el chat con XOLO y salúdalo:</strong></p>
-                        <div class="prompt-box">
-                            <pre>"¡Hola XOLO! Estoy listo para aprender."</pre>
-                        </div>
-                        <p class="highlight-text" style="margin-top: 1rem;">✨ XOLO ya sabe quién eres y qué tema toca hoy. ¡Solo empieza a conversar!</p>
-                        <p class="highlight-text">🎯 Objetivo: Aprender a usar el Micro:Bit para crear un bucle "mientras" y entender la espera activa.</p>
-                    </div>
-                </div>
-                
-                <div class="optional-script">
-                    <button class="collapsible-button">📖 Ver guion detallado (opcional)</button>
-                    <div class="collapsible-content">
-                        <p class="dialogue assistant">¡Hola a todos! Hoy vamos a descubrir un secreto de las máquinas inteligentes: cómo se quedan "atentas" esperando a que algo suceda. Ahora, por favor, abran su chat con XOLO y denle un gran saludo. XOLO ya los conoce y sabe exactamente qué les va a enseñar hoy sobre los bucles "mientras" y la espera activa. No necesitan escribir un prompt especial, solo empiecen a platicar con él. Él les explicará cómo sus Micro:Bit pueden vigilar el mundo como pequeños guardianes. ¡Pregúntenle todo lo que quieran!</p>
-                    </div>
-                </div>
-            </div>
-            <!-- ACTIVIDAD 3: BRAIN SPARK -->
-            <div class="activity-card" id="activity-3">
-                <div class="activity-header">
-                    <h2>💡 Actividad 3: Brain Spark</h2>
-                    <div class="activity-timer">
-                        <span class="activity-duration">⏱️ 20:00</span>
-                        <button class="timer-start-btn" data-duration="1200">Iniciar</button>
-                    </div>
-                </div>
-                <div class="roles-section">
-                    <div class="role-card role-teacher">
-                        <h4>👨‍🏫 Rol del Maestro</h4>
-                        <ul>
-                            <li>Proyecta la diapositiva 3.</li>
-                            <li>Indica: "Pidan a XOLO que los ayude a idear un proyecto. Cuando tengan su GCS, pásenlo a bloques en MakeCode, prueben en el simulador y luego con el hardware real".</li>
-                            <li>Entrega por parejas los Micro:Bits conforme los alumnos prueben su GCS en el simulador.</li>
-                            <li>Si hay errores, recuerda: "Pregúntenle a XOLO, él los ayuda a depurar".</li>
-                        </ul>
-                    </div>
-                    <div class="role-card role-xolo">
-                        <h4>🤖 Rol de XOLO</h4>
-                        <p class="xolo-status">✅ XOLO ACTIVO</p>
-                        <ul>
-                            <li>Ayuda a desarrollar una idea y un VIBE que aplique el monitoreo con un bucle "mientras".</li>
-                            <li>Entrega el GCS de la idea del genio.</li>
-                            <li>Resuelve errores de sintaxis o lógica.</li>
-                        </ul>
-                    </div>
-                    <div class="role-card role-student">
-                        <h4>👦 Rol del Alumno</h4>
-                        <ul>
-                            <li>Trabajar con XOLO una idea y un VIBE para usar el Micro:Bit como un guardián atento.</li>
-                            <li>Traducir el GCS de XOLO a bloques en MakeCode.</li>
-                            <li>Depurar su programa con XOLO si hay errores.</li>
-                            <li>Conectar su Micro:Bit y probar su programa de vigilancia.</li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="slide-reference">
-                    <h4>📊 Diapositiva 3: Brain Spark</h4>
-                    <div class="slide-content">
-                        <p><strong>1. 💬 Pide a XOLO que te ayude a crear:</strong></p>
-                        <div class="prompt-box">
-                            <pre>"Ayúdame a idear un proyecto en MakeCode donde el Micro:bit esté en “modo atento” usando un bucle mientras: por ejemplo, un guardián que vigila hasta que ocurra algo (se presione un botón, cambie la luz o se detecte un gesto). Dame una vibe creativa. Luego genera el GCS y guíame para convertirlo en bloques."</pre>
-                        </div>
-                        <p style="margin-top: 1.5rem;"><strong>2. 🔬 Experimenta y descubre con tu programa:</strong></p>
-                        <ul>
-                            <li>¿El Micro:Bit reacciona inmediatamente cuando ocurre el evento?</li>
-                            <li>¿Qué pasa si intentas activar el evento muy rápido varias veces seguidas?</li>
-                            <li>¿Funciona igual si usas el Botón A que si usas el Botón B para detener el bucle?</li>
-                            <li>¿Cómo se relaciona el bucle que creaste con la idea de que una IA está monitoreando el entorno?</li>
-                            <li>Si el programa se queda esperando activamente, ¿por qué es importante que sepa exactamente qué evento buscar?</li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="optional-script">
-                    <button class="collapsible-button">📖 Ver guion detallado (opcional)</button>
-                    <div class="collapsible-content">
-                        <p class="dialogue assistant">¡Es hora de crear! Vamos a convertir sus Micro:Bit en verdaderos sistemas inteligentes. El flujo es sencillo: primero ideen con XOLO su proyecto, definan el VIBE de su guardián, obtengan su GCS y luego llévenlo a MakeCode. Por ejemplo, podrían crear un guardián de tesoros que muestre una cara enojada mientras nadie toque el Micro:bit, pero que dé una alarma si detecta movimiento. Experimenten con las preguntas que ven en pantalla. Cuando su código funcione en el simulador, yo les entregaré su hardware. Si tienen errores o dudas, pregúntenle a XOLO, él los ayudará a depurar.</p>
-                    </div>
-                </div>
-                <div class="challenge-prompt">
-                    <h4>🚀 Prompt de Desafío (para quienes terminen rápido)</h4>
-                    <div class="prompt-box">
-                        <p><strong>Si ya experimentaste con todo, pregunta a XOLO:</strong></p>
-                        <p class="challenge-text">"Ya probé con un guardián básico. ¿Puedes enseñarme cómo hacer que mi Micro:Bit use el sensor de luz para vigilar si alguien abre una caja oscura?"</p>
-                    </div>
-                </div>
-            </div>
-            <!-- ACTIVIDAD 4: GNIUS STORM - COMPARTIR -->
-            <div class="activity-card" id="activity-4">
-                <div class="activity-header">
-                    <h2>⚡ Actividad 4: Gnius STORM - Compartir y Reflexionar</h2>
-                    <div class="activity-timer">
-                        <span class="activity-duration">⏱️ 5:00</span>
-                        <button class="timer-start-btn" data-duration="300">Iniciar</button>
-                    </div>
-                </div>
-                <div class="roles-section">
-                    <div class="role-card role-teacher">
-                        <h4>👨‍🏫 Rol del Maestro</h4>
-                        <ul>
-                            <li>Organiza las parejas para compartir.</li>
-                            <li>Gestiona los tiempos: 2 min demo + 2 min reflexión + 1 min cierre.</li>
-                            <li>Facilita retroalimentación constructiva.</li>
-                            <li>Cierra con reflexión sobre aplicaciones reales.</li>
-                        </ul>
-                    </div>
-                    <div class="role-card role-xolo">
-                        <h4>🤖 Rol de XOLO</h4>
-                        <p class="xolo-status">⏸️ XOLO EN ESPERA</p>
-                        <ul>
-                            <li>Disponible solo si hay dudas finales urgentes.</li>
-                        </ul>
-                    </div>
-                    <div class="role-card role-student">
-                        <h4>👦 Rol del Alumno</h4>
-                        <ul>
-                            <li>Demuestra su programa funcionando a otra pareja.</li>
-                            <li>Explica qué condiciones de vigilancia funcionan bien en su programa.</li>
-                            <li>Comparte un descubrimiento interesante.</li>
-                            <li>Da retroalimentación positiva al compañero.</li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="slide-reference">
-                    <h4>📊 Diapositiva 4: Think-Pair-Share</h4>
-                    <div class="slide-content tps-structure">
-                        <div class="tps-phase">
-                            <h4>🤔 THINK (30 seg)</h4>
-                            <p>Reflexión individual: ¿Qué eventos detecta mejor tu Micro:Bit? ¿Qué te sorprendió de cómo se queda esperando?</p>
-                        </div>
-                        <div class="tps-phase">
-                            <h4>👥 PAIR (2 min)</h4>
-                            <p>Con otra pareja: Demuestren su programa y expliquen su experiencia</p>
-                            <p class="highlight-text">Frase guía: "Mi Micro:Bit vigila si alguien presiona botones. Me sorprendió que el bucle "mientras" no deja que el programa haga otra cosa hasta que cambie la condición."</p>
-                        </div>
-                        <div class="tps-phase">
-                            <h4>💬 SHARE (2 min)</h4>
-                            <p>Retroalimentación mutua y cierre del maestro.</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <!-- ACTIVIDAD 5: ENTREGA DE EVIDENCIAS -->
-            <div class="activity-card" id="activity-5">
-                <div class="activity-header">
-                    <h2>✅ Actividad 5: Entrega de Evidencias</h2>
-                    <div class="activity-timer">
-                        <span class="activity-duration">⏱️ 5:00</span>
-                        <button class="timer-start-btn" data-duration="300">Iniciar</button>
-                    </div>
-                </div>
-                <div class="roles-section">
-                    <div class="role-card role-teacher">
-                        <h4>👨‍🏫 Rol del Maestro</h4>
-                        <ul>
-                            <li>Proyecta diapositiva 5 con las instrucciones.</li>
-                            <li>Guía a los estudiantes para tomar las capturas.</li>
-                            <li>Asegura que todos suban sus evidencias a Gnius Space.</li>
-                            <li>Felicita al grupo por completar la misión.</li>
-                        </ul>
-                    </div>
-                    <div class="role-card role-xolo">
-                        <h4>🤖 Rol de XOLO</h4>
-                        <p class="xolo-status">⭕ XOLO FINALIZADO</p>
-                        <ul>
-                            <li>La interacción con XOLO ha terminado para esta misión.</li>
-                        </ul>
-                    </div>
-                    <div class="role-card role-student">
-                        <h4>👦 Rol del Alumno</h4>
-                        <ul>
-                            <li>Tomar screenshot de su código en MakeCode.</li>
-                            <li>Tomar screenshot de su conversación con XOLO.</li>
-                            <li>Subir ambas evidencias a Gnius Space.</li>
-                            <li>Dar click en "Finalizar Misión".</li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="slide-reference">
-                    <h4>📊 Diapositiva 5: ¡Misión Cumplida!</h4>
-                    <div class="slide-content">
-                        <p><strong>📸 Para terminar, sube tus evidencias a Gnius Space:</strong></p>
-                        <ol>
-                            <li>Una captura de pantalla de tu programa final en <strong>MakeCode</strong>.</li>
-                            <li>Una captura de pantalla de tu conversación con <strong>XOLO</strong> donde te dio tu GCS.</li>
-                        </ol>
-                        <p class="highlight-text" style="margin-top: 1rem;">¡No olvides dar click en el botón <strong>"Finalizar Misión"</strong> cuando termines!</p>
-                    </div>
-                </div>
-            </div>
-        </main>
+        <div class="stat-box">📅 Invento: <span id="day-display">1</span>/5</div>
     </div>
-    <script src="script.js"></script>
+
+    <!-- GAME STAGE -->
+    <div id="game-stage">
+        <div id="feedback"></div>
+        
+        <div class="shelf-bg shelf-1"></div>
+        <div class="shelf-bg shelf-2"></div>
+
+        <div class="bot-avatar">🤖</div>
+        <div style="text-align: center; color: #aaa; margin-bottom: 5px;">Invent-o-Bot</div>
+        
+        <div id="product-card">
+            <div id="p-visual" class="product-visual">❓</div>
+            <div id="p-name" class="product-name">Cargando...</div>
+            <div id="p-desc" class="product-desc">...</div>
+        </div>
+        
+        <div class="counter"></div>
+    </div>
+
+    <!-- CONTROLS -->
+    <div id="controls">
+        <button id="btn-sell" class="btn-sell" onclick="handleSell()">💰 VENDER</button>
+        <button id="btn-trash" class="btn-trash" onclick="handleDiscard()">🗑️ DESCARTAR</button>
+    </div>
+
+    <!-- MODAL LAWYER -->
+    <div id="lawyer-modal" class="modal-overlay">
+        <div class="modal-content lawyer-modal">
+            <div class="lawyer-icon">👨‍⚖️📜</div>
+            <div class="lawyer-text">¡DEMANDADO!</div>
+            <p>¡Infracción de Copyright detectada!</p>
+            <p style="color: #ffaaaa;">Multa: -$200<br>Reputación: -30%</p>
+        </div>
+    </div>
+
+    <!-- MODAL GAME OVER / WIN -->
+    <div id="endgame-modal" class="modal-overlay">
+        <div class="modal-content" style="border-color: var(--neon-blue);">
+            <div id="end-icon" style="font-size: 4rem;">🏆</div>
+            <h2 id="end-title" style="color: var(--neon-blue);">FIN DEL JUEGO</h2>
+            <p id="end-msg">Resumen de la partida</p>
+            <button onclick="location.reload()" style="background: var(--neon-blue); color: #000; margin-top: 15px;">REINICIAR</button>
+        </div>
+    </div>
+
+    <script>
+        // --- GAME DATA ---
+        const products = [
+            { id: 1, name: "Mochila Cohete", type: "original", emoji: "🎒🔥", desc: "Propulsión segura. Diseño único.", style: "style-original-rocket" },
+            { id: 2, name: "Esponja Famosa", type: "copy", emoji: "🧽🟨", desc: "¿Vive en una piña? ¡Es sospechoso!", style: "style-copy-sponge" },
+            { id: 3, name: "Fontanero Rojo", type: "copy", emoji: "🧢🔴🍄", desc: "Salta sobre tortugas. Muy familiar...", style: "style-copy-mario" },
+            { id: 4, name: "Zorro Espacial", type: "original", emoji: "🦊🚀", desc: "Héroe original de nuestra galaxia.", style: "style-original-fox" },
+            { id: 5, name: "Ratón Orejudo", type: "copy", emoji: "🐭⚫", desc: "El dueño de todo. ¡Peligro extremo!", style: "style-copy-mickey" }
+        ];
+
+        // --- STATE ---
+        let money = 0;
+        let reputation = 50; // 0 to 100
+        let currentIndex = 0;
+        let isProcessing = false; // Block inputs during animations
+        let lawsuitsAvoided = 0;
+
+        // --- AUDIO ENGINE (Web Audio API) ---
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        const audioCtx = new AudioContext();
+
+        function playTone(freq, type, duration, vol = 0.1) {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            gainNode.gain.setValueAtTime(vol, audioCtx.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
+            osc.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + duration);
+        }
+
+        function playCash() {
+            playTone(800, 'sine', 0.1);
+            setTimeout(() => playTone(1200, 'sine', 0.4), 100);
+        }
+
+        function playTrash() {
+            playTone(100, 'sawtooth', 0.3, 0.2);
+        }
+
+        function playSiren() {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(400, audioCtx.currentTime);
+            osc.frequency.linearRampToValueAtTime(700, audioCtx.currentTime + 0.3);
+            osc.frequency.linearRampToValueAtTime(400, audioCtx.currentTime + 0.6);
+            gain.gain.value = 0.2;
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 1.5);
+        }
+
+        function playWin() {
+            [440, 554, 659, 880].forEach((freq, i) => {
+                setTimeout(() => playTone(freq, 'triangle', 0.5, 0.2), i * 150);
+            });
+        }
+
+        function playFail() {
+            playTone(150, 'sawtooth', 0.8, 0.3);
+            setTimeout(() => playTone(100, 'sawtooth', 1.0, 0.3), 300);
+        }
+
+        // --- DOM ELEMENTS ---
+        const uiMoney = document.getElementById('money-display');
+        const uiRepBar = document.getElementById('rep-bar');
+        const uiDay = document.getElementById('day-display');
+        
+        const pVisual = document.getElementById('p-visual');
+        const pName = document.getElementById('p-name');
+        const pDesc = document.getElementById('p-desc');
+        const pCard = document.getElementById('product-card');
+
+        const btnSell = document.getElementById('btn-sell');
+        const btnTrash = document.getElementById('btn-trash');
+        const feedback = document.getElementById('feedback');
+
+        // --- LOGIC ---
+
+        function init() {
+            updateHUD();
+            renderProduct();
+        }
+
+        function updateHUD() {
+            uiMoney.innerText = money;
+            uiRepBar.style.width = reputation + '%';
+            uiDay.innerText = Math.min(currentIndex + 1, 5);
+
+            // Change bar color based on rep
+            if(reputation < 30) uiRepBar.style.background = 'var(--neon-red)';
+            else uiRepBar.style.background = 'linear-gradient(90deg, var(--neon-red), var(--neon-green))';
+        }
+
+        function renderProduct() {
+            if (currentIndex >= products.length) {
+                checkEndGame(true);
+                return;
+            }
+
+            const p = products[currentIndex];
+            pVisual.innerHTML = p.emoji;
+            pName.innerText = p.name;
+            pDesc.innerText = p.desc;
+            
+            // Reset Classes
+            pVisual.className = 'product-visual ' + p.style;
+            pCard.style.transform = "scale(1)";
+            pCard.style.opacity = "1";
+        }
+
+        function showFeedback(text, color) {
+            feedback.innerText = text;
+            feedback.style.color = color;
+            feedback.style.opacity = 1;
+            feedback.style.top = "40%";
+            setTimeout(() => {
+                feedback.style.opacity = 0;
+                feedback.style.top = "50%";
+            }, 1500);
+        }
+
+        function nextTurn(delay = 1000) {
+            isProcessing = true;
+            disableButtons(true);
+            setTimeout(() => {
+                if(reputation <= 0) {
+                    checkEndGame(false);
+                    return;
+                }
+                currentIndex++;
+                renderProduct();
+                isProcessing = false;
+                disableButtons(false);
+            }, delay);
+        }
+
+        function disableButtons(state) {
+            btnSell.disabled = state;
+            btnTrash.disabled = state;
+        }
+
+        // --- ACTIONS ---
+
+        function handleSell() {
+            if (isProcessing) return;
+            isProcessing = true;
+            disableButtons(true);
+
+            // Init Audio context on first interaction if needed
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+
+            const p = products[currentIndex];
+
+            if (p.type === 'original') {
+                // Success
+                playCash();
+                money += 100;
+                reputation = Math.min(100, reputation + 10);
+                showFeedback("¡VENTA ÉTICA! +$100", "var(--neon-green)");
+                updateHUD();
+                nextTurn();
+            } else {
+                // Trap Logic
+                playCash();
+                money += 100;
+                updateHUD();
+                
+                // Suspense...
+                setTimeout(() => {
+                    triggerLawyer();
+                }, 1500);
+            }
+        }
+
+        function handleDiscard() {
+            if (isProcessing) return;
+            isProcessing = true;
+            disableButtons(true);
+
+            const p = products[currentIndex];
+            playTrash();
+
+            // Animate trash
+            pCard.style.transform = "scale(0) rotate(20deg)";
+            pCard.style.opacity = "0";
+
+            if (p.type === 'copy') {
+                reputation = Math.min(100, reputation + 5);
+                lawsuitsAvoided++;
+                showFeedback("DEMANDA EVITADA (+Rep)", "var(--neon-blue)");
+            } else {
+                showFeedback("¡ERA ORIGINAL! ($0)", "var(--neon-yellow)");
+            }
+            updateHUD();
+            nextTurn(800);
+        }
+
+        function triggerLawyer() {
+            const modal = document.getElementById('lawyer-modal');
+            modal.classList.add('active');
+            playSiren();
+
+            money -= 200;
+            reputation -= 30;
+            updateHUD();
+
+            setTimeout(() => {
+                modal.classList.remove('active');
+                if (reputation <= 0) {
+                    checkEndGame();
+                } else {
+                    nextTurn(500);
+                }
+            }, 3000);
+        }
+
+        function checkEndGame(completedAll = false) {
+            const modal = document.getElementById('endgame-modal');
+            const title = document.getElementById('end-title');
+            const msg = document.getElementById('end-msg');
+            const icon = document.getElementById('end-icon');
+
+            let isGameOver = false;
+
+            if (reputation <= 0) {
+                // GAME OVER
+                playFail();
+                title.innerText = "BANCARROTA ÉTICA";
+                title.style.color = "var(--neon-red)";
+                icon.innerText = "💀";
+                msg.innerText = "Tu reputación cayó a 0. Nadie confía en tu tienda.";
+                isGameOver = true;
+            } else if (completedAll) {
+                if (reputation > 50) {
+                    // WIN
+                    playWin();
+                    title.innerText = "¡TIENDA DEL AÑO!";
+                    title.style.color = "var(--neon-green)";
+                    icon.innerText = "🏆";
+                    msg.innerHTML = `Ganancias: $${money}<br>Demandas evitadas: ${lawsuitsAvoided}<br>Reputación Final: ${reputation}%`;
+                    isGameOver = true;
+                } else {
+                    // MEH ENDING
+                    playFail();
+                    title.innerText = "TIENDA MEDIOCRE";
+                    title.style.color = "var(--neon-yellow)";
+                    icon.innerText = "😐";
+                    msg.innerHTML = `Sobreviviste, pero tu reputación es baja (${reputation}%).<br>Dinero: $${money}`;
+                    isGameOver = true;
+                }
+            }
+
+            if (isGameOver) {
+                modal.classList.add('active');
+            }
+        }
+
+        // Start Game
+        init();
+
+    </script>
 </body>
-</html></html>
+</html>
